@@ -534,12 +534,15 @@
       c.fillStyle = g;
       c.fillRect(0, 0, f.w, f.h);
 
+      // 얼굴이 카드에 꽉 차도록 머리 중심을 기준으로 확대
       var scale = Math.min(0.46, (f.h - 16) / 300);
-      var bob = Math.sin(app.t * 2 + i) * 1.6;
+      var zoom = 1.14;
+      var bob = Math.sin(app.t * 2 + i) * 1.2;
       R.drawChu(c, {
         x: f.w / 2,
-        y: f.h - 8 + bob,
+        y: f.h * 0.48 + 152 * scale * zoom + bob,
         scale: scale,
+        zoom: zoom,
         facing: 1,
         theme: 'p1',
         expr: f.expr,
