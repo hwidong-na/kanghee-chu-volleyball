@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>강희츄 아트 갤러리 (개발용)</title>
+<style>
+  body { margin: 0; background: #dff3ff; font-family: "Noto Sans CJK KR", sans-serif; }
+  canvas { display: block; width: 1600px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1600" height="1000"></canvas>
+<script src="../renderer.js"></script>
+<script>
+  var c = document.getElementById('c');
+  var ctx = c.getContext('2d');
+  var R = window.PVRenderer;
+  var t = 0.4;
+  ctx.fillStyle = '#eaf8ff';
+  ctx.fillRect(0, 0, 1600, 1000);
+  var expr = ['idle', 'angry', 'happy', 'bad'];
+  var names = ['기본/시크', '열받음/스파이크', '애교/득점', '졸림/실점'];
+  for (var row = 0; row < 2; row++) {
+    for (var i = 0; i < 4; i++) {
+      var x = 200 + i * 400;
+      var y = 480 + row * 480;
+      ctx.save();
+      ctx.fillStyle = row === 0 ? 'rgba(255,255,255,0.6)' : 'rgba(220,240,255,0.6)';
+      ctx.fillRect(i * 400 + 10, row * 480 + 10, 380, 460);
+      ctx.restore();
+      R.drawChu(ctx, {
+        x: x, y: y, scale: 2.0, facing: 1,
+        theme: row === 0 ? 'p1' : 'p2', expr: expr[i], t: t, run: 0, rival: row === 1
+      });
+      ctx.fillStyle = '#2b4a63';
+      ctx.font = '700 22px "Noto Sans CJK KR"';
+      ctx.textAlign = 'center';
+      ctx.fillText(names[i], x, y + 60);
+    }
+  }
+</script>
+</body>
+</html>

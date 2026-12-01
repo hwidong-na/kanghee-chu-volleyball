@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#7FCBF5" />
+<title>강희츄 배구 · KANGHEE-CHU VOLLEYBALL</title>
+<meta name="description" content="강희츄가 되어 즐기는 2D 사이드뷰 배구 미니게임. 1P vs AI(쉬움·보통·지옥), 2P 로컬 대전, 모바일 터치 지원." />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="2560" height="1440" aria-label="강희츄 배구 게임 화면"></canvas>
+
+    <!-- 인게임 상단 버튼 -->
+    <div class="hud-buttons" id="hud-buttons">
+      <button id="btn-sound" class="icon-btn" title="소리 켜기/끄기 (M)" aria-label="소리">🔊</button>
+      <button id="btn-pause" class="icon-btn" title="일시정지 (Esc)" aria-label="일시정지">⏸</button>
+    </div>
+
+    <!-- 타이틀 화면 -->
+    <section id="screen-title" class="screen">
+      <div class="panel title-panel">
+        <div class="title-grid">
+          <div class="title-main">
+            <p class="eyebrow">⚡ 팬메이드 미니게임 · POCKET VOLLEYBALL</p>
+            <h1 class="logo">
+              <span class="logo-ko">강희츄 배구</span>
+              <span class="logo-en">KANGHEE-CHU VOLLEYBALL</span>
+            </h1>
+            <p class="tagline">바가지머리 안경 쓴 그 피카츄, 코트에 서다.<br />스파이크 한 방에 모래바닥이 울린다.</p>
+
+            <div class="options">
+              <div class="opt-group" role="group" aria-label="대전 모드">
+                <span class="opt-label">모드</span>
+                <div class="seg" id="seg-mode">
+                  <button data-mode="ai" class="is-active">1P vs AI</button>
+                  <button data-mode="2p">2P 로컬</button>
+                </div>
+              </div>
+              <div class="opt-group" role="group" aria-label="AI 난이도">
+                <span class="opt-label">난이도</span>
+                <div class="seg" id="seg-diff">
+                  <button data-diff="easy">쉬움</button>
+                  <button data-diff="normal" class="is-active">보통</button>
+                  <button data-diff="hell">지옥</button>
+                </div>
+              </div>
+              <div class="opt-group" role="group" aria-label="목표 점수">
+                <span class="opt-label">목표 점수</span>
+                <div class="seg" id="seg-target">
+                  <button data-target="5" class="is-active">5점</button>
+                  <button data-target="10">10점</button>
+                  <button data-target="15">15점</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-start" class="cta">경기 시작 <span>⚡</span></button>
+
+            <div class="keys">
+              <div class="keys-col">
+                <h3>1P · 강희츄</h3>
+                <ul>
+                  <li><span class="kb"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span> 이동</li>
+                  <li><span class="kb"><kbd>W</kbd> / <kbd>↑</kbd></span> 점프</li>
+                  <li><span class="kb"><kbd>Space</kbd><kbd>Z</kbd></span> 스파이크 / 다이빙</li>
+                  <li><span class="kb"><kbd>S</kbd> / <kbd>↓</kbd></span> 강하게 내리치기</li>
+                </ul>
+              </div>
+              <div class="keys-col">
+                <h3>2P · 라이벌</h3>
+                <ul>
+                  <li><span class="kb"><kbd>J</kbd><kbd>L</kbd></span> 이동</li>
+                  <li><span class="kb"><kbd>I</kbd></span> 점프</li>
+                  <li><span class="kb"><kbd>K</kbd></span> 스파이크 / 다이빙</li>
+                  <li><span class="kb"><kbd>U</kbd></span> 강하게 내리치기</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="title-side">
+            <div class="faces" id="faces" aria-hidden="true">
+              <figure><canvas class="face" data-expr="idle" width="260" height="300"></canvas><figcaption>시크</figcaption></figure>
+              <figure><canvas class="face" data-expr="angry" width="260" height="300"></canvas><figcaption>열받음</figcaption></figure>
+              <figure><canvas class="face" data-expr="happy" width="260" height="300"></canvas><figcaption>애교</figcaption></figure>
+              <figure><canvas class="face" data-expr="bad" width="260" height="300"></canvas><figcaption>졸림</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <p class="fineprint">팬메이드 · 비영리 · 원작 '피카츄 배구'에 바치는 오마주 · 모바일은 화면 아래 터치 버튼 (가로 화면 권장)</p>
+      </div>
+    </section>
+
+    <!-- 일시정지 -->
+    <section id="screen-pause" class="screen is-hidden">
+      <div class="panel mini-panel">
+        <h2>일시정지</h2>
+        <p>숨 고르는 중…</p>
+        <div class="btn-row">
+          <button id="btn-resume" class="cta small">계속하기 <span>▶</span></button>
+          <button id="btn-restart-pause" class="ghost">다시 시작</button>
+          <button id="btn-title-pause" class="ghost">타이틀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section id="screen-result" class="screen is-hidden">
+      <div class="panel mini-panel result-panel">
+        <p class="eyebrow" id="result-eyebrow">MATCH OVER</p>
+        <h2 id="result-title">승리!</h2>
+        <p id="result-sub" class="result-sub">강희츄, 코트를 지배하다</p>
+        <div class="result-score">
+          <span id="result-score-0">0</span><span class="colon">:</span><span id="result-score-1">0</span>
+        </div>
+        <dl class="stats" id="result-stats"></dl>
+        <div class="btn-row">
+          <button id="btn-rematch" class="cta small">한 판 더 <span>⚡</span></button>
+          <button id="btn-title-result" class="ghost">타이틀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 모바일 터치 -->
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="touch-pad">
+        <button class="tbtn" data-touch="left" aria-label="왼쪽">◀</button>
+        <button class="tbtn" data-touch="right" aria-label="오른쪽">▶</button>
+      </div>
+      <div class="touch-pad">
+        <button class="tbtn jump" data-touch="jump" aria-label="점프">▲</button>
+        <button class="tbtn attack" data-touch="attack" aria-label="스파이크">⚡</button>
+      </div>
+    </div>
+
+  </div>
+  <p class="page-foot">강희츄 배구 · made with canvas &amp; 순수 JavaScript · <a href="README.md">README</a></p>
+</div>
+
+<script src="physics.js"></script>
+<script src="renderer.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
